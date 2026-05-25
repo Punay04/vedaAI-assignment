@@ -1,44 +1,51 @@
-'use client';
-import { useEffect, useRef } from 'react';
-import WebSocketClient from '@/lib/websocket';
-import useAssignmentStore from '@/store/useAssignmentStore';
-import { fetchAssignment } from '@/lib/api';
+"use client";
+import { useEffect, useRef } from "react";
+import PusherClient from "@/lib/pusher";
+import WebSocketClient from "@/lib/websocket";
+import useAssignmentStore from "@/store/useAssignmentStore";
+import { fetchAssignment } from "@/lib/api";
 
 export function useWebSocket(assignmentId: string | null) {
-  const wsRef = useRef<WebSocketClient | null>(null);
-  const { setGenerationStatus, setGenerationProgress, setCurrentAssignment } = useAssignmentStore();
+  const wsRef = useRef<WebSocketClient | PusherClient | null>(null);
+  const { setGenerationStatus, setGenerationProgress, setCurrentAssignment } =
+    useAssignmentStore();
 
   useEffect(() => {
     if (!assignmentId) return;
 
-    const ws = WebSocketClient.getInstance();
+    const ws = PusherClient.isConfigured()
+      ? PusherClient.getInstance()
+      : WebSocketClient.getInstance();
     wsRef.current = ws;
 
     ws.onStarted = () => {
-      setGenerationStatus('processing');
-      setGenerationProgress(10, 'Starting assessment generation...');
+      setGenerationStatus("processing");
+      setGenerationProgress(10, "Starting assessment generation...");
     };
 
     ws.onProgress = (data) => {
-      setGenerationProgress(data.progress || 50, data.message || 'Generating questions...');
+      setGenerationProgress(
+        data.progress || 50,
+        data.message || "Generating questions...",
+      );
     };
 
     ws.onCompleted = async (data) => {
-      setGenerationStatus('completed');
-      setGenerationProgress(100, 'Assessment generated successfully!');
+      setGenerationStatus("completed");
+      setGenerationProgress(100, "Assessment generated successfully!");
       if (data.assignmentId) {
         try {
           const updated = await fetchAssignment(data.assignmentId);
           setCurrentAssignment(updated);
         } catch (e) {
-          console.error('Failed to fetch updated assignment:', e);
+          console.error("Failed to fetch updated assignment:", e);
         }
       }
     };
 
     ws.onFailed = (data) => {
-      setGenerationStatus('failed');
-      setGenerationProgress(0, data.error || 'Generation failed');
+      setGenerationStatus("failed");
+      setGenerationProgress(0, data.error || "Generation failed");
     };
 
     ws.connect();
@@ -51,5 +58,10 @@ export function useWebSocket(assignmentId: string | null) {
       ws.onCompleted = null;
       ws.onFailed = null;
     };
-  }, [assignmentId, setGenerationStatus, setGenerationProgress, setCurrentAssignment]);
+  }, [
+    assignmentId,
+    setGenerationStatus,
+    setGenerationProgress,
+    setCurrentAssignment,
+  ]);
 }

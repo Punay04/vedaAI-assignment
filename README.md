@@ -35,18 +35,18 @@ This repository contains both the frontend and backend implementation for the as
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS v4 |
-| State Management | Zustand |
-| Backend | Node.js, Express, TypeScript |
-| Database | MongoDB, Mongoose |
-| Queue and Cache | Redis, BullMQ, ioredis |
-| AI Provider | Google Gemini via `@google/generative-ai` |
-| Realtime | WebSocket server using `ws` |
-| File Uploads | Multer |
-| PDF Generation | Puppeteer |
-| Local Testing | Docker Compose |
+| Layer            | Technology                                             |
+| ---------------- | ------------------------------------------------------ |
+| Frontend         | Next.js 16, React 19, TypeScript, Tailwind CSS v4      |
+| State Management | Zustand                                                |
+| Backend          | Node.js, Express, TypeScript                           |
+| Database         | MongoDB, Mongoose                                      |
+| Queue and Cache  | Redis, BullMQ, ioredis                                 |
+| AI Provider      | Google Gemini via `@google/generative-ai`              |
+| Realtime         | WebSocket server using `ws` (optional Pusher Channels) |
+| File Uploads     | Multer                                                 |
+| PDF Generation   | Puppeteer                                              |
+| Local Testing    | Docker Compose                                         |
 
 ## Architecture
 
@@ -178,6 +178,10 @@ NODE_ENV=development
 MONGODB_URI=mongodb://localhost:27017/veda-ai
 REDIS_URL=redis://localhost:6379
 GEMINI_API_KEY=your_gemini_api_key_here
+PUSHER_APP_ID=your_pusher_app_id
+PUSHER_KEY=your_pusher_key
+PUSHER_SECRET=your_pusher_secret
+PUSHER_CLUSTER=your_pusher_cluster
 ```
 
 ### 3. Configure frontend environment
@@ -187,6 +191,8 @@ Optional `frontend/.env.local`:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5050
 NEXT_PUBLIC_WS_URL=ws://localhost:5050
+NEXT_PUBLIC_PUSHER_KEY=your_pusher_key
+NEXT_PUBLIC_PUSHER_CLUSTER=your_pusher_cluster
 ```
 
 The frontend already defaults to these values.
@@ -222,20 +228,26 @@ npm run dev
 
 ### Backend
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PORT` | No | `5050` | Backend HTTP/WebSocket port |
-| `NODE_ENV` | No | `development` | Runtime environment |
-| `MONGODB_URI` | No | `mongodb://localhost:27017/veda-ai` | MongoDB connection string |
-| `REDIS_URL` | No | `redis://localhost:6379` | Redis connection string |
-| `GEMINI_API_KEY` | Yes | — | Google Gemini API key |
+| Variable         | Required | Default                             | Description                         |
+| ---------------- | -------- | ----------------------------------- | ----------------------------------- |
+| `PORT`           | No       | `5050`                              | Backend HTTP/WebSocket port         |
+| `NODE_ENV`       | No       | `development`                       | Runtime environment                 |
+| `MONGODB_URI`    | No       | `mongodb://localhost:27017/veda-ai` | MongoDB connection string           |
+| `REDIS_URL`      | No       | `redis://localhost:6379`            | Redis connection string             |
+| `GEMINI_API_KEY` | Yes      | —                                   | Google Gemini API key               |
+| `PUSHER_APP_ID`  | No       | —                                   | Pusher app ID for realtime updates  |
+| `PUSHER_KEY`     | No       | —                                   | Pusher key for realtime updates     |
+| `PUSHER_SECRET`  | No       | —                                   | Pusher secret for realtime updates  |
+| `PUSHER_CLUSTER` | No       | —                                   | Pusher cluster for realtime updates |
 
 ### Frontend
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | No | `http://localhost:5050` | Backend REST API URL |
-| `NEXT_PUBLIC_WS_URL` | No | `ws://localhost:5050` | Backend WebSocket URL |
+| Variable                     | Required | Default                 | Description                         |
+| ---------------------------- | -------- | ----------------------- | ----------------------------------- |
+| `NEXT_PUBLIC_API_URL`        | No       | `http://localhost:5050` | Backend REST API URL                |
+| `NEXT_PUBLIC_WS_URL`         | No       | `ws://localhost:5050`   | Backend WebSocket URL               |
+| `NEXT_PUBLIC_PUSHER_KEY`     | No       | —                       | Pusher key for realtime updates     |
+| `NEXT_PUBLIC_PUSHER_CLUSTER` | No       | —                       | Pusher cluster for realtime updates |
 
 ## Available Scripts
 
@@ -270,16 +282,16 @@ npm --prefix backend run start
 
 Base URL: `http://localhost:5050`
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Health check |
-| `GET` | `/api/assignments` | List assignments |
-| `GET` | `/api/assignments/:id` | Get assignment and generated paper |
-| `POST` | `/api/assignments` | Create assignment and start generation |
-| `POST` | `/api/assignments/:id/regenerate` | Regenerate a paper |
-| `DELETE` | `/api/assignments/:id` | Delete assignment |
-| `POST` | `/api/assignments/upload` | Upload reference file with form field `file` |
-| `GET` | `/api/assignments/:id/pdf` | Download generated paper as PDF |
+| Method   | Endpoint                          | Description                                  |
+| -------- | --------------------------------- | -------------------------------------------- |
+| `GET`    | `/api/health`                     | Health check                                 |
+| `GET`    | `/api/assignments`                | List assignments                             |
+| `GET`    | `/api/assignments/:id`            | Get assignment and generated paper           |
+| `POST`   | `/api/assignments`                | Create assignment and start generation       |
+| `POST`   | `/api/assignments/:id/regenerate` | Regenerate a paper                           |
+| `DELETE` | `/api/assignments/:id`            | Delete assignment                            |
+| `POST`   | `/api/assignments/upload`         | Upload reference file with form field `file` |
+| `GET`    | `/api/assignments/:id/pdf`        | Download generated paper as PDF              |
 
 ## WebSocket Events
 
@@ -298,7 +310,6 @@ The client subscribes to an assignment ID and receives generation lifecycle upda
 
 ## Design Implementation
 
-
 - Desktop empty dashboard
 - Desktop assignment grid
 - Desktop create-assignment form
@@ -310,7 +321,6 @@ Most of the visual matching is implemented in:
 ```text
 frontend/src/styles/globals.css
 ```
-
 
 ## Validation
 

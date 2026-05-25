@@ -51,15 +51,23 @@ NODE_ENV=development
 MONGODB_URI=mongodb://localhost:27017/veda-ai
 REDIS_URL=redis://localhost:6379
 GEMINI_API_KEY=your_gemini_api_key_here
+PUSHER_APP_ID=your_pusher_app_id
+PUSHER_KEY=your_pusher_key
+PUSHER_SECRET=your_pusher_secret
+PUSHER_CLUSTER=your_pusher_cluster
 ```
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PORT` | No | `5050` | HTTP and WebSocket port |
-| `NODE_ENV` | No | `development` | Runtime environment |
-| `MONGODB_URI` | No | `mongodb://localhost:27017/veda-ai` | MongoDB connection string |
-| `REDIS_URL` | No | `redis://localhost:6379` | Redis connection string |
-| `GEMINI_API_KEY` | Yes | — | Google Gemini API key |
+| Variable         | Required | Default                             | Description                         |
+| ---------------- | -------- | ----------------------------------- | ----------------------------------- |
+| `PORT`           | No       | `5050`                              | HTTP and WebSocket port             |
+| `NODE_ENV`       | No       | `development`                       | Runtime environment                 |
+| `MONGODB_URI`    | No       | `mongodb://localhost:27017/veda-ai` | MongoDB connection string           |
+| `REDIS_URL`      | No       | `redis://localhost:6379`            | Redis connection string             |
+| `GEMINI_API_KEY` | Yes      | —                                   | Google Gemini API key               |
+| `PUSHER_APP_ID`  | No       | —                                   | Pusher app ID for realtime updates  |
+| `PUSHER_KEY`     | No       | —                                   | Pusher key for realtime updates     |
+| `PUSHER_SECRET`  | No       | —                                   | Pusher secret for realtime updates  |
+| `PUSHER_CLUSTER` | No       | —                                   | Pusher cluster for realtime updates |
 
 ## Local Development
 
@@ -110,16 +118,16 @@ npm run start    # Run compiled backend from dist/server.js
 
 Base URL: `http://localhost:5050`
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Health check with status, timestamp, and uptime |
-| `GET` | `/api/assignments` | List assignments without generated paper body |
-| `GET` | `/api/assignments/:id` | Fetch assignment, using Redis cached paper when available |
-| `POST` | `/api/assignments` | Create assignment and enqueue generation job |
-| `POST` | `/api/assignments/:id/regenerate` | Clear previous paper/cache and regenerate |
-| `DELETE` | `/api/assignments/:id` | Delete assignment and cache entry |
-| `POST` | `/api/assignments/upload` | Upload source file with form field `file` |
-| `GET` | `/api/assignments/:id/pdf` | Download generated paper as PDF |
+| Method   | Endpoint                          | Description                                               |
+| -------- | --------------------------------- | --------------------------------------------------------- |
+| `GET`    | `/api/health`                     | Health check with status, timestamp, and uptime           |
+| `GET`    | `/api/assignments`                | List assignments without generated paper body             |
+| `GET`    | `/api/assignments/:id`            | Fetch assignment, using Redis cached paper when available |
+| `POST`   | `/api/assignments`                | Create assignment and enqueue generation job              |
+| `POST`   | `/api/assignments/:id/regenerate` | Clear previous paper/cache and regenerate                 |
+| `DELETE` | `/api/assignments/:id`            | Delete assignment and cache entry                         |
+| `POST`   | `/api/assignments/upload`         | Upload source file with form field `file`                 |
+| `GET`    | `/api/assignments/:id/pdf`        | Download generated paper as PDF                           |
 
 ## File Uploads
 

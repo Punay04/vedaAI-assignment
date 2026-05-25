@@ -47,6 +47,8 @@ Optional `frontend/.env.local`:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5050
 NEXT_PUBLIC_WS_URL=ws://localhost:5050
+NEXT_PUBLIC_PUSHER_KEY=your_pusher_key
+NEXT_PUBLIC_PUSHER_CLUSTER=your_pusher_cluster
 ```
 
 If the file is not present, the frontend defaults to the same local backend URLs.
@@ -87,10 +89,10 @@ npm run start    # Start production server after build
 
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Dashboard with empty/filled assignment states |
-| `/create` | Assignment setup and generation configuration |
+| Route              | Purpose                                        |
+| ------------------ | ---------------------------------------------- |
+| `/`                | Dashboard with empty/filled assignment states  |
+| `/create`          | Assignment setup and generation configuration  |
 | `/assignment/[id]` | Generation progress and completed paper output |
 
 ## Backend Integration
@@ -98,6 +100,7 @@ npm run start    # Start production server after build
 REST client: `src/lib/api.ts`
 
 WebSocket client: `src/lib/websocket.ts`
+Pusher client: `src/lib/pusher.ts`
 
 Default connections:
 
@@ -111,6 +114,7 @@ WebSocket: ws://localhost:5050/ws
 The Figma-specific styling is concentrated in `src/styles/globals.css`, especially under:
 
 ```css
+
 ```
 
 The implementation intentionally keeps page logic and visual styling separated as much as possible. When updating the UI, prefer reusing the existing component structure and class names.
