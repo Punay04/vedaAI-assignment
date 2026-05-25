@@ -32,7 +32,7 @@ async function startServer(): Promise<void> {
   // Middleware
   app.use(
     cors({
-      origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+      origin: ["http://localhost:3000", "http://127.0.0.1:3000" , process.env.FRONTEND_URL!],
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
       allowedHeaders: ["Content-Type", "Authorization"],
       credentials: true,
